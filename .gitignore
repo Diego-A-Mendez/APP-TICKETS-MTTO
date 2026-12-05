@@ -9,3 +9,4 @@ data/*.xlsx
 *.xlsx
 *.zip
 .DS_Store
+!data/matriz_demo.xlsx

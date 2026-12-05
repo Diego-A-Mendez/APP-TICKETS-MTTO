@@ -5,6 +5,8 @@ import openpyxl
 BASE = os.path.dirname(os.path.abspath(__file__))
 DB_PATH = os.path.join(BASE, "data", "ordenes.db")
 MATRIZ = os.path.join(BASE, "data", "matriz_equipos.xlsx")
+if not os.path.exists(MATRIZ):   # sin la matriz real (no versionada) se usa la matriz DEMO del repo
+    MATRIZ = os.path.join(BASE, "data", "matriz_demo.xlsx")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS equipos(
@@ -38,6 +40,7 @@ CREATE TABLE IF NOT EXISTS bitacora(id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEX
 
 # Tecnicos de ejemplo (se editan en la pantalla Tecnicos)
 TECNICOS = [f"Técnico {i}" for i in range(1, 15)]
+
 SIN_DATO = "Sin dato"
 
 DEFAULTS = {
@@ -273,9 +276,9 @@ def importar_matriz(path=None):
             if not cel or str(cel).strip().upper() == "N/A":
                 continue
             lin = re.sub(r"[^0-9]", "", str(hdr[j] or "")) or str(hdr[j] or "").strip()
-            for s in re.findall(r"EQ-[A-Z]*-?\d+", str(cel)):
+            for s in re.findall(r"EHD-[A-Z]*-?\d+", str(cel)):
                 nota = ""
-                m = re.match(r"^EQ-([A-Z]+)-\d+$", s)
+                m = re.match(r"^EHD-([A-Z]+)-\d+$", s)
                 if m and m.group(1) in PREFIJO_OK and PREFIJO_OK[m.group(1)] not in clave:
                     nota = f"Serial {m.group(1)} no corresponde al tipo '{tipo}' (revisar)"
                 if s in out:

@@ -15,7 +15,7 @@ La tabla por grupo del dashboard es solo diagnostico (cada grupo como 1 equipo).
 
 MODOS anteriores (siguen disponibles en el selector, no borran nada):
   'flota'     programado = n_equipos_del_grupo * dias * jornada; panel = promedio simple de grupos (horas-maquina por falla)
-  'categoria' 1 equipo por grupo ; panel = promedio simple de grupos; %Downtime = 100 - Disp panel
+  'categoria' 1 equipo por grupo; panel = promedio simple de grupos; %Downtime = 100 - Disp panel
 """
 import datetime as dt
 from collections import defaultdict

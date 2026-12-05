@@ -31,7 +31,7 @@ $('#areas').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;A=b.datas
   const ld=LID.filter(x=>x.area===A);$('#lider').innerHTML=ld.map(x=>`<option value="${x.nombre}" data-l="${x.linea}">${lab(A,x.linea)} — ${x.nombre}</option>`).join('');steps()};
 $('#lineas').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;L=b.dataset.l;E=undefined;S='';sel($('#lineas'),b);
   const eq=EQ.filter(x=>x.area===A&&x.linea===L);
-  $('#equipos').innerHTML=eq.map(x=>`<button type="button" class="tile" data-e="${x.serial}"><b>${x.serial.replace('EQ-','')}</b><small>${x.tipo}</small></button>`).join('')+`<button type="button" class="tile" data-e=""><b>No sé cuál</b><small>describir abajo</small></button>`;
+  $('#equipos').innerHTML=eq.map(x=>`<button type="button" class="tile" data-e="${x.serial}"><b>${x.serial.replace('EHD-','')}</b><small>${x.tipo}</small></button>`).join('')+`<button type="button" class="tile" data-e=""><b>No sé cuál</b><small>describir abajo</small></button>`;
   $('#sint').innerHTML='';const opt=[...$('#lider').options].find(o=>o.dataset.l===L);if(opt)$('#lider').value=opt.value;steps()};
 $('#equipos').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;E=b.dataset.e;S='';sel($('#equipos'),b);
   const m=EQ.find(x=>x.serial===E);const sl=m?m.sint:GEN;

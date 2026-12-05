@@ -18,8 +18,8 @@ Abre http://127.0.0.1:5000. La base SQLite se crea sola en `data/ordenes.db`.
 En Windows también puedes usar `iniciar.bat`.
 
 ## Datos
-- `data/ordenes.db` y la matriz de equipos (`data/matriz_equipos.xlsx`) **no están en el repositorio** (datos de planta).
-- Sin matriz, la app arranca vacía: agrega equipos en la pantalla *Equipos*.
+- `data/ordenes.db` no está en el repositorio: se crea sola al arrancar.
+- Si no existe `data/matriz_equipos.xlsx`, la app carga `data/matriz_demo.xlsx` (equipos de ejemplo). También puedes agregar equipos en la pantalla *Equipos*.
 - Variable opcional `MTTO_SECRET` para la clave de sesión de Flask.
 
 ## Estructura
