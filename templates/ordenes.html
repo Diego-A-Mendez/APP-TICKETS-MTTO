@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block c %}<h1>Órdenes ({{rows|length}})</h1>{% set modo=none %}
+<form class="bar card" method="get"><div><label>Desde</label><input type="date" name="ini" value="{{ini}}"></div><div><label>Hasta</label><input type="date" name="fin" value="{{fin}}"></div>
+<div><label>Área</label><select name="area"><option value="">Todas</option>{% for a in AREAS_PANEL %}<option {{'selected' if area==a}}>{{a}}</option>{% endfor %}</select></div><button>Filtrar</button></form>
+<div class="card" style="overflow:auto"><table><tr><th>Folio</th><th>Inicio</th><th>Turno</th><th>Área</th><th>L</th><th>Equipo</th><th>Actividad</th><th>Técnico</th><th class="num">TM min</th><th>Info</th><th></th></tr>
+{% for o in rows %}<tr><td>{{o.folio}}</td><td>{{o.t_solicitud[:16].replace('T',' ')}}</td><td>{{o.turno or ''}}</td><td>{{o.area}}</td><td>{{o.linea}}</td><td>{{o.equipo or o.equipo_texto}} <small>{{o.tipo or ''}}</small></td><td>{{o.actividad}}</td><td>{{o.tecnico or ''}}</td><td class="num">{{o.tm|n(0)}}</td><td>{% if o.falta %}<span class="bad">falta: {{o.falta|join(", ")}}</span>{% else %}<span class="mut">completa</span>{% endif %}</td>
+<td><a href="{{url_for('orden_editar',oid=o.id)}}">editar</a></td></tr>{% endfor %}</table></div>{% endblock %}

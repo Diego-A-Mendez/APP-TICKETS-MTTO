@@ -1,0 +1,25 @@
+{% extends 'base.html' %}{% block c %}<h1>Técnicos</h1>{% include '_periodo.html' %}
+{% set g=r.global_ %}
+<div class="card"><h3>Respuesta y reparación del periodo <small>(solo tickets del flujo digital)</small></h3><div class="stats">
+<div><b>{{g.n}}</b><small>tickets</small></div>
+<div><b>{{g.resp_med|mmss}}</b><small>respuesta mediana</small></div>
+<div><b>{{g.resp_p90|mmss}}</b><small>respuesta P90</small></div>
+<div><b class="{{'' if g.pct_meta is none else ('ok' if g.pct_meta>=90 else 'bad')}}">{{'—' if g.pct_meta is none else '%.0f'|format(g.pct_meta)~' %'}}</b><small>aceptados en ≤ {{cfg.resp_meta}} min</small></div>
+<div><b>{{g.rep_med|mmss}}</b><small>reparación mediana</small></div>
+<div><b>{{g.paro_prom|mmss}}</b><small>paro promedio (aviso→cierre)</small></div>
+<div><b>{{'—' if g.reinc is none else '%.0f'|format(g.reinc)~' %'}}</b><small>reincidencia 72 h</small></div></div></div>
+<div class="card" style="overflow:auto"><table><tr><th>Técnico</th><th class="num">Tickets</th><th class="num">Respuesta med.</th><th class="num">P90</th><th class="num">≤ {{cfg.resp_meta}} min</th>
+<th class="num">Resp. con técnico libre</th><th class="num">Reparación med.</th><th class="num">≤ {{cfg.mant_t}} min</th><th class="num">Reincid. 72 h</th><th class="num">Utilización</th><th class="num">Cierres completos</th></tr>
+{% for t in r.tecnicos %}<tr><td><b>{{t.tecnico}}</b></td><td class="num">{{t.n}}</td><td class="num">{{t.resp_med|mmss}}</td><td class="num">{{t.resp_p90|mmss}}</td>
+<td class="num">{{'—' if t.pct_meta is none else '%.0f'|format(t.pct_meta)~' %'}}</td>
+<td class="num">{{t.resp_libre|mmss}} <small>({{t.n_libre}})</small></td><td class="num">{{t.rep_med|mmss}}</td>
+<td class="num">{{'—' if t.pct_mant is none else '%.0f'|format(t.pct_mant)~' %'}}</td><td class="num">{{'—' if t.reinc is none else '%.0f'|format(t.reinc)~' %'}}</td>
+<td class="num">{{'—' if t.util is none else '%.0f'|format(t.util)~' %'}}</td><td class="num">{{'—' if t.completos is none else '%.0f'|format(t.completos)~' %'}}</td></tr>
+{% else %}<tr><td colspan="11" class="mut">Aún no hay tickets atendidos en el periodo.</td></tr>{% endfor %}</table>
+<p><small><b>Respuesta</b> = aceptar − aviso (mediana: un caso extremo no la distorsiona). <b>Resp. con técnico libre</b> = solo avisos que entraron cuando había alguien de turno sin tarea; si es alta, es atraso real y no falta de capacidad (entre paréntesis, cuántos avisos). <b>Reincidencia</b> = el mismo equipo volvió a fallar en 72 h tras el cierre. <b>Utilización</b> = minutos en tarea ÷ minutos de turno marcados en el panel (necesita que marquen entrada/salida). <b>Cierres completos</b> = con actividad y descripción de lo hecho. Compara técnicos solo con volumen y actividades similares; la velocidad sin reincidencia no mide calidad.</small></p></div>
+<div class="card"><h3>Demanda por hora del día <small>(avisos en el periodo)</small></h3>{% set mx=r.hora|max %}
+<div class="hours">{% for v in r.hora %}<div title="{{loop.index0}}:00 — {{v}} aviso(s)"><i style="height:{{(100*v/mx) if mx else 0}}%"></i><small>{{loop.index0}}</small></div>{% endfor %}</div></div>
+<div class="card"><h3>Horas por técnico <small>(todas las órdenes, incluida la captura manual)</small></h3><table><tr><th>Técnico</th><th class="num"># OT</th><th class="num">Horas</th><th>Por actividad (h)</th></tr>
+{% for t in rows %}<tr><td>{{t.tecnico}}</td><td class="num">{{t.n}}</td><td class="num">{{t.horas|n(1)}}</td><td>{% for k,v in t.por_act.items() %}{{k}}: {{'%.1f'%v}} · {% endfor %}</td></tr>{% endfor %}</table></div>
+<div class="card"><h3>Lista de técnicos</h3><div class="chips">{% for t in lista %}<form method="post" style="display:inline"><input type="hidden" name="accion" value="toggle"><input type="hidden" name="id" value="{{t.id}}"><button class="chip {{'on' if t.activo}}" title="Toca para {{'desactivar' if t.activo else 'activar'}}">{{t.nombre}}{{'' if t.activo else ' (inactivo)'}}</button></form>{% endfor %}</div>
+<form method="post" class="bar" style="margin-top:10px"><input type="hidden" name="accion" value="nuevo"><div><label>Nuevo técnico</label><input name="nombre" required></div><button>Agregar</button></form></div>{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}{% block c %}<h1>Métricas</h1>
+{% include '_periodo.html' %}
+{% if total==0 %}<div class="fl warn">Aún no hay órdenes capturadas. Empieza en “+ Nueva orden”.</div>{% endif %}
+{% if rev %}<div class="fl warn">{{rev}} equipos con seriales por revisar (repetidos o de otro tipo). <a href="{{url_for('equipos',rev=1)}}">Corregir</a> — sin serial único los reportes por equipo no son confiables.</div>{% endif %}
+{% if fuera %}<div class="fl warn">{{fuera}} órdenes cayeron en un día no laborable (según Configuración) o feriado y NO cuentan en los KPIs.</div>{% endif %}
+{% set g=rk.global_ %}<div class="card"><h3>Respuesta de Mantenimiento <small>(tickets del flujo digital)</small></h3><div class="stats">
+<div><b>{{g.n}}</b><small>tickets</small></div><div><b>{{rk.abiertos}}</b><small>abiertos ahora</small></div>
+<div><b>{{g.resp_med|mmss}}</b><small>respuesta mediana (meta ≤ {{cfg.resp_meta}} min)</small></div>
+<div><b class="{{'' if g.pct_meta is none else ('ok' if g.pct_meta>=90 else 'bad')}}">{{'—' if g.pct_meta is none else '%.0f'|format(g.pct_meta)~' %'}}</b><small>aceptados en ≤ {{cfg.resp_meta}} min</small></div>
+<div><b>{{g.rep_med|mmss}}</b><small>reparación mediana</small></div><div><b>{{g.paro_prom|mmss}}</b><small>paro promedio aviso→cierre</small></div></div>
+<small>La respuesta se mide aparte: el MTBF sigue siendo tiempo operando entre fallas. <a href="{{url_for('tk.tecnicos')}}">Detalle por técnico</a></small></div>
+<div class="card"><table><tr><th>Área</th><th class="num">OT</th><th class="num">Min TM</th><th class="num">%Downtime (≤{{M.dt}})</th><th class="num">MTBF h (≥{{M.mtbf}})</th><th class="num">MTTR min (≤{{M.mttr}})</th><th class="num">Disp % (≥{{M.disp}})</th><th class="num">Mant % (≥{{M.mant}})</th><th class="num">Fallas / equipo</th></tr>
+{% for a,r in res.items() %}{% set p=r.panel %}<tr><td><b>{{a}}</b> <small>{{r.dias}} días háb.</small></td><td class="num">{{p.n}}</td><td class="num">{{p.dt|n(0)}}</td>
+<td class="num {{'' if p.pct_dt is none else ('ok' if p.pct_dt<=M.dt else 'bad')}}">{{p.pct_dt|n(2)}}</td>
+<td class="num {{'' if p.mtbf is none else ('ok' if p.mtbf>=M.mtbf else 'bad')}}">{{p.mtbf|n(2)}}</td>
+<td class="num {{'' if p.mttr is none else ('ok' if p.mttr<=M.mttr else 'bad')}}">{{p.mttr|n(2)}}</td>
+<td class="num {{'' if p.disp is none else ('ok' if p.disp>=M.disp else 'bad')}}">{{p.disp|n(2)}}</td>
+<td class="num {{'' if p.mant is none else ('ok' if p.mant>=M.mant else 'bad')}}">{{p.mant|n(1)}}</td><td class="num">{{p.f_eq|n(2) if (p.f_eq is defined and p.f_eq is not none) else '—'}}</td></tr>{% endfor %}</table>
+<p><small>{% if modo=='area' %}Cada área se mide como UN solo equipo: tiempo programado = días × minutos por día; MTBF = (programado − paro) / 60 / # OT = tiempo entre una falla del área y la siguiente; %Downtime = paro / programado = MTTR / (MTBF + MTTR). Cuentan todas las OT del área (con o sin serial) menos Preventivo. Fallas / equipo = OT / equipos del panel. La tabla por grupo de abajo es diagnóstico.{% else %}Panel = promedio simple de los grupos del panel (Configuración › Equipos). %Downtime = 100 − Disponibilidad del panel.{% endif %} Tiempo muerto = solicitud → fin de cada OT (los preventivos no cuentan).</small></p>
+<a class="btn" href="{{url_for('exportar',ini=ini,fin=fin,modo=modo)}}">⬇ Exportar Excel</a> <a class="btn sec" href="{{url_for('exportar',ini=ini,fin=fin,modo=modo,fmt='zip')}}">⬇ Gráficas PNG (para PPT)</a></div>
+<h2>Calidad de captura: órdenes recibidas sin información completa</h2>
+<div class="card"><table><tr><th>Área</th><th class="num">OT</th><th class="num">Incompletas</th><th class="num">% incompletas</th><th class="num">Sin línea</th><th class="num">Sin equipo</th><th class="num">Sin actividad</th><th class="num">Min TM en incompletas</th></tr>
+{% for a,v in inc.items() %}<tr><td>{{a}}</td><td class="num">{{v.total}}</td><td class="num">{{v.incompletas}}</td><td class="num {{'bad' if v.pct>0 else 'ok'}}">{{v.pct|n(1)}}%</td><td class="num">{{v.sin_linea}}</td><td class="num">{{v.sin_equipo}}</td><td class="num">{{v.sin_actividad}}</td><td class="num">{{v.min_tm|n(0)}}</td></tr>{% else %}<tr><td colspan="8" class="mut">Sin órdenes en el periodo.</td></tr>{% endfor %}</table>
+<p><small>Incompleta = falta línea, equipo (ni serial ni descripción) o actividad. Sus minutos entran al %Downtime solo si traen equipo del panel; sin equipo quedan en “Otro / sin serial”, fuera del panel.</small></p></div>
+{% for a,r in res.items() %}<h2>{{a}}</h2><div class="g g2">
+<div class="card"><table><tr><th>Grupo</th><th class="num"># equipos</th><th class="num">OT</th><th class="num">Min TM</th><th class="num">MTTR</th><th class="num">MTBF h</th><th class="num">Disp %</th><th class="num">Mant %</th></tr>
+{% for f in r.filas %}<tr><td>{{f.grupo}}{% if not f.en_panel %} <small>(fuera de panel)</small>{% endif %}</td><td class="num">{{f.neq}}</td><td class="num">{{f.n}}</td><td class="num">{{f.dt|n(0)}}</td><td class="num">{{f.mttr|n(1)}}</td><td class="num">{{f.mtbf|n(1)}}</td><td class="num">{{f.disp|n(2)}}</td><td class="num">{{f.mant|n(0)}}</td></tr>{% endfor %}</table>
+<h2>Fallas por línea (minutos)</h2><table><tr><th>Línea</th><th class="num"># equipos</th><th class="num">OT</th><th class="num">Min</th><th class="num">%</th><th class="num">Acum.</th></tr>
+{% for x in lin[a] %}<tr><td>{{x.linea}}</td><td class="num">{{x.equipos or '—'}}</td><td class="num">{{x.n}}</td><td class="num">{{x.min|n(0)}}</td><td class="num">{{x.pct|n(1)}}%</td><td class="num">{{x.acum|n(1)}}%</td></tr>{% endfor %}</table>
+<small>Compara con cuidado: una línea con más equipos tiene más oportunidad de fallar.</small>
+<h2>Top 3 equipos por línea</h2><table><tr><th>Línea</th><th>Lugar</th><th>Serial</th><th>Tipo</th><th class="num">OT</th><th class="num">Min</th><th class="num">% línea</th></tr>
+{% for r in top[a] %}{% for t in r.top %}<tr><td>{% if loop.first %}<b>{{r.linea}}</b>{% endif %}</td><td>{{loop.index}}</td><td>{{t.serial}}</td><td>{{t.tipo}}</td><td class="num">{{t.n}}</td><td class="num">{{t.min|n(0)}}</td><td class="num">{{t.pct|n(0)}}%</td></tr>{% else %}<tr><td><b>{{r.linea}}</b></td><td colspan="6" class="mut">sin equipo identificado ({{r.sin_serial}} OT)</td></tr>{% endfor %}{% endfor %}</table>
+<small>Solo cuentan órdenes con serial. Las que no traen equipo no se pueden atribuir.</small>
+<h2>Pareto (minutos)</h2><table><tr><th>Grupo</th><th class="num">OT</th><th class="num">Min</th><th class="num">%</th><th class="num">Acum.</th></tr>
+{% for x in par[a] %}<tr><td>{{x.nombre}}</td><td class="num">{{x.n}}</td><td class="num">{{x.min|n(0)}}</td><td class="num">{{x.pct|n(1)}}%</td><td class="num">{{x.acum|n(1)}}%</td></tr>{% endfor %}</table></div>
+<div class="card"><img src="{{url_for('chart',tipo='pareto',area=a,ini=ini,fin=fin)}}"><img src="{{url_for('chart',tipo='tendencia',area=a,ini=ini,fin=fin,modo=modo)}}"></div></div>{% endfor %}
+{% endblock %}

@@ -1,0 +1,15 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickets Mtto</title><script>try{var t=localStorage.getItem("tema")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="{{ url_for('static',filename='style.css') }}"></head><body>
+<header class="top"><a class="brand" href="{{ url_for('tk.inicio') }}"><span class="logo">T</span><span><b>Tickets Mtto</b><small>Producción ↔ Mantenimiento</small></span></a>
+<nav class="main">
+{% for e,t in [('tk.inicio','Inicio'),('tk.avisar','Avisar falla'),('tk.mtto','Mantenimiento'),('dashboard','Métricas'),('tk.tecnicos','Técnicos')] %}
+<a href="{{ url_for(e) }}" class="{{ 'on' if request.endpoint==e }}">{{ t }}{% if e=='tk.mtto' and TK_AB %}<span class="bdg">{{TK_AB}}</span>{% endif %}</a>{% endfor %}
+<details class="more"><summary>Más ▾</summary><div>
+{% for e,t in [('orden_nueva','Captura manual de orden'),('ordenes','Órdenes cerradas'),('equipos','Equipos'),('tk.lideres','Líderes'),('pm','Plan de PM'),('bitacora','Bitácora'),('config','Configuración')] %}
+<a href="{{ url_for(e) }}" class="{{ 'on' if request.endpoint==e }}">{{ t }}</a>{% endfor %}</div></details>
+<button id="tema" type="button" title="Cambiar modo claro/oscuro">🌙</button></nav></header>
+<script>document.getElementById("tema").onclick=function(){var d=document.documentElement,n=d.dataset.theme==="dark"?"light":"dark";d.dataset.theme=n;try{localStorage.setItem("tema",n)}catch(e){}}
+document.addEventListener("click",function(e){var m=document.querySelector("details.more");if(m&&m.open&&!m.contains(e.target))m.open=false})</script>
+<main>{% for cat,m in get_flashed_messages(with_categories=true) %}<div class="fl {{cat}}">{{m}}</div>{% endfor %}
+{% block c %}{% endblock %}</main><script src="{{ url_for('static',filename='app.js') }}"></script></body></html>

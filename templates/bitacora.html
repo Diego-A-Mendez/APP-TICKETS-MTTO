@@ -1,0 +1,5 @@
+{% extends 'base.html' %}{% block c %}<h1>Bitácora de cambios</h1>
+<div class="card" style="overflow:auto"><table><tr><th>Fecha (UTC)</th><th>Qué</th><th>Clave</th><th>Acción</th><th>Detalle</th></tr>
+{% for r in rows %}<tr><td>{{r.ts}}</td><td>{{r.tabla}}</td><td><b>{{r.clave}}</b></td><td class="{{'bad' if r.accion=='BORRAR' else ''}}">{{r.accion}}</td>
+<td>{% if r.accion=='EDITAR' %}{% for k,v in r.cambios.items() %}<div>{{k}}: <s>{{v[0]}}</s> → <b>{{v[1]}}</b></div>{% endfor %}{% elif r.accion=='BORRAR' %}<small>{% for k,v in r.cambios.items() %}{{k}}={{v}}; {% endfor %}</small>{% else %}<small>{% for k,v in r.cambios.items() if v %}{{k}}={{v}}; {% endfor %}</small>{% endif %}</td></tr>{% endfor %}</table>
+<p><small>Registra altas, ediciones (valor anterior → nuevo) y borrados de órdenes y equipos. Hora en UTC (México = UTC−6). Muestra los últimos 500 movimientos.</small></p></div>{% endblock %}

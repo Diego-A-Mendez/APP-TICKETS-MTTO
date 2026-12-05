@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+# Datos reales de planta: no subir
+data/*.db
+data/*.db-journal
+data/*.xlsx
+*.xlsx
+*.zip
+.DS_Store

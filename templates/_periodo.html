@@ -1,0 +1,6 @@
+<form class="bar card" method="get">
+<div><label>Desde</label><input type="date" name="ini" value="{{ini}}"></div>
+<div><label>Hasta</label><input type="date" name="fin" value="{{fin}}"></div>
+{% if modo is defined %}<div><label>Base de cálculo</label><select name="modo"><option value="area" {{'selected' if modo=='area'}}>Área = 1 equipo (MTBF entre fallas del área)</option><option value="flota" {{'selected' if modo=='flota'}}>Flota (todos los equipos del tipo)</option><option value="categoria" {{'selected' if modo=='categoria'}}>Categoría (1 equipo por categoría)</option></select></div>{% endif %}
+{% if area is defined %}<div><label>Área</label><select name="area"><option value="">Todas</option>{% for a in AREAS_PANEL %}<option {{'selected' if area==a}}>{{a}}</option>{% endfor %}</select></div>{% endif %}
+<button>Aplicar</button></form>

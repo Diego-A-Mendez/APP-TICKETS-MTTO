@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block c %}
+<section class="hero">
+<a class="hcard prod" href="{{ url_for('tk.avisar') }}"><span class="ic">📣</span><h2>Avisar una falla</h2><p>Producción: elige línea y equipo y envía el aviso. Sin papel.</p><span class="pill">Empezar →</span></a>
+<a class="hcard mtto" href="{{ url_for('tk.mtto') }}"><span class="ic">🛠️</span><h2>Panel de Mantenimiento</h2><p>Aceptar el aviso, reparar y cerrar.</p><span class="pill">{{ab}} pendiente{{'' if ab==1 else 's'}} · {{at}} en atención</span></a>
+<a class="hcard kpi" href="{{ url_for('dashboard') }}"><span class="ic">📊</span><h2>Indicadores</h2><p>%Downtime, MTBF, MTTR, Disponibilidad, Mantenibilidad y respuesta.</p><span class="pill">Ver métricas →</span></a>
+</section>
+<div class="card strip"><h3>Hoy</h3><div class="stats">
+<div><b>{{hoy.n}}</b><small>avisos</small></div>
+<div><b>{{hoy.resp_med|mmss}}</b><small>respuesta mediana (meta ≤ {{M.resp_meta}} min)</small></div>
+<div><b>{{'—' if hoy.pct_meta is none else '%.0f'|format(hoy.pct_meta)~' %'}}</b><small>atendidos en ≤ {{M.resp_meta}} min</small></div>
+<div><b>{{hoy.rep_med|mmss}}</b><small>reparación mediana</small></div></div></div>
+{% endblock %}

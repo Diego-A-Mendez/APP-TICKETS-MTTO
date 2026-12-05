@@ -1,0 +1,56 @@
+{% extends 'base.html' %}{% block c %}<h1>{{titulo}}</h1>
+<style>.her{background:var(--her)!important}.chips button{padding:3px 9px;margin-right:4px}.badge{display:inline-block;padding:6px 10px;border-radius:4px;background:var(--badge);color:var(--ink);font-weight:600}</style>
+<form method="post" class="card" id="f" autocomplete="off">
+<div class="g g4"><div><label>Área *</label><select name="area" id="area" required class="{{'her' if her and o.area}}"><option value=""></option>{% for a in areas %}<option {{'selected' if o.area==a}}>{{a}}</option>{% endfor %}</select></div>
+<div><label>Línea / No.</label><select name="linea" id="linea"></select></div>
+<div style="grid-column:span 2"><label>Equipo (serial)</label><select name="equipo" id="equipo"></select></div></div>
+<div class="g g5" style="grid-template-columns:1.1fr .8fr 1.3fr .8fr .8fr">
+<div><label>Fecha del paro *</label><input type="date" id="fecha" class="{{'her' if her}}" required></div>
+<div><label>Hora inicio * (0715)</label><input id="hora" inputmode="numeric" maxlength="5" placeholder="0715" required></div>
+<div><label>Duración (min) <span class="chips">{% for m in (5,10,15,30,60) %}<button type="button" class="sec" data-m="{{m}}">{{m}}</button>{% endfor %}</span></label><input id="dur" type="number" min="0" step="1" placeholder="vacío = captúrala"></div>
+<div><label>Hora fin <span id="mas" class="mut"></span></label><input id="hfin" inputmode="numeric" maxlength="5" placeholder="0725"></div>
+<div><label>Turno (automático)</label><div class="badge" id="turno">—</div></div></div>
+<input type="hidden" name="t_solicitud" id="t_sol"><input type="hidden" name="t_fin" id="t_fin">
+<div class="g g3"><div><label>Técnico</label><select name="tecnico" class="{{'her' if her and tec_sel}}"><option value=""></option>{% for t in tecnicos %}<option {{'selected' if tec_sel==t}}>{{t}}</option>{% endfor %}</select></div>
+<div><label>…o técnico nuevo</label><input name="tecnico_nuevo" placeholder="solo si no está en la lista"></div>
+<div><label>Actividad</label><select name="actividad"><option value="">(sin dato)</option>{% for a in ACT %}<option {{'selected' if o.actividad==a}}>{{a}}</option>{% endfor %}</select></div></div>
+<label>Descripción (falla y qué se hizo)</label><textarea name="descripcion" rows="2">{{o.descripcion or ''}}</textarea>
+<details style="margin-top:8px"><summary class="mut" style="cursor:pointer">Más campos (opcional)</summary><div class="g g3">
+<div><label>Prioridad</label><select name="prioridad"><option value=""></option>{% for p in PRI %}<option {{'selected' if o.prioridad==p}}>{{p}}</option>{% endfor %}</select></div>
+<div><label>Categoría de falla</label><select name="categoria_falla">{% for c in CAT %}<option {{'selected' if o.categoria_falla==c}}>{{c}}</option>{% endfor %}</select></div>
+<div><label>Solicitante</label><input name="solicitante" value="{{o.solicitante or ''}}"></div></div>
+<label>Equipo que no está en la matriz (descríbelo)</label><input name="equipo_texto" value="{{o.equipo_texto or ''}}" placeholder="p. ej. Máquina láser salida"></details>
+<p><button>Guardar</button> <a class="btn sec" href="{{url_for('ordenes')}}">Cancelar</a>
+{% if oid %} <button type="submit" class="del" formaction="{{url_for('orden_borrar',oid=oid)}}" formnovalidate onclick="return confirm('¿Borrar esta orden? Los KPIs se recalcularán sin ella. Quedará registrada en la bitácora.')">Borrar orden</button>{% endif %}
+<small>Enter guarda. Los campos en amarillo vienen de la orden anterior: revísalos. Escribe la duración <b>o</b> la hora fin; la otra se calcula. Folio automático.</small></p></form>
+<script>
+const EQ={{equipos|safe}}, SEL={eq:{{(o.equipo or '')|tojson}},lin:{{(o.linea or '')|tojson}}}, T1="{{cfg.turno1_ini}}", T2="{{cfg.turno2_ini}}";
+const INI0={{(o.t_solicitud or '')[:16]|tojson}}, FIN0={{(o.t_fin or '')[:16]|tojson}};
+const $=id=>document.getElementById(id);
+const A=$('area'),L=$('linea'),E=$('equipo'),FE=$('fecha'),HO=$('hora'),DU=$('dur'),HF=$('hfin');
+function fillL(){const ls=[...new Set(EQ.filter(e=>e.area==A.value).map(e=>e.linea))];L.innerHTML='<option value=""></option>'+ls.map(l=>`<option ${l==SEL.lin?'selected':''}>${l}</option>`).join('');fillE();}
+function fillE(){const es=EQ.filter(e=>e.area==A.value&&(!L.value||e.linea==L.value));E.innerHTML='<option value=""></option>'+es.map(e=>`<option value="${e.serial}" ${e.serial==SEL.eq?'selected':''}>${e.serial} · ${e.tipo}${L.value?'':' · L'+e.linea}</option>`).join('');}
+A.addEventListener('change',()=>{SEL.lin='';SEL.eq='';fillL()});L.addEventListener('change',()=>{SEL.eq='';fillE()});fillL();
+function hm(s){s=(s||'').replace(':','').trim();if(!/^\d{3,4}$/.test(s))return null;s=s.padStart(4,'0');const h=+s.slice(0,2),m=+s.slice(2);return h<24&&m<60?[h,m]:null}
+const pad=n=>String(n).padStart(2,'0'), fmtHM=d=>pad(d.getHours())+pad(d.getMinutes());
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function ini(){const t=hm(HO.value);if(!FE.value||!t)return null;const d=new Date(FE.value+'T00:00');d.setHours(t[0],t[1]);return d}
+let fuente=null, fin=null;
+function recalc(){const i=ini();$('mas').textContent='';fin=null;
+ if(i){const [h1,m1]=T1.split(':').map(Number),[h2,m2]=T2.split(':').map(Number),x=i.getHours()*60+i.getMinutes();$('turno').textContent=(x>=h1*60+m1&&x<h2*60+m2)?'1 Día':'2 Noche';}else $('turno').textContent='—';
+ if(!i)return;
+ if(fuente=='dur'&&DU.value!==''){fin=new Date(i.getTime()+(+DU.value)*60000);HF.value=fmtHM(fin);}
+ else if(fuente=='hfin'){const t=hm(HF.value);if(t){fin=new Date(i);fin.setHours(t[0],t[1]);if(fin<i)fin.setDate(fin.getDate()+1);DU.value=Math.round((fin-i)/60000);}}
+ if(fin&&fin.toDateString()!=i.toDateString())$('mas').textContent='(+1 día)';}
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{DU.value=b.dataset.m;fuente='dur';recalc();});
+DU.addEventListener('input',()=>{fuente='dur';recalc()});HF.addEventListener('input',()=>{fuente='hfin';recalc()});
+FE.addEventListener('input',recalc);HO.addEventListener('input',recalc);
+document.querySelectorAll('.her').forEach(e=>{e.addEventListener('input',()=>e.classList.remove('her'));e.addEventListener('change',()=>e.classList.remove('her'))});
+if(INI0){FE.value=INI0.slice(0,10);if(INI0.slice(11)!=='00:00'||FIN0)HO.value=INI0.slice(11,13)+INI0.slice(14,16);}
+if(FIN0&&INI0){const t=INI0.slice(11)!=='00:00'||true;HF.value=FIN0.slice(11,13)+FIN0.slice(14,16);DU.value=Math.round((new Date(FIN0)-new Date(INI0))/60000);fuente='dur';}
+recalc();
+$('f').addEventListener('submit',e=>{if(e.submitter&&e.submitter.classList.contains('del'))return;recalc();const i=ini();
+ if(!i||!fin){e.preventDefault();alert('Captura fecha, hora de inicio (ej. 0715) y la duración o la hora fin.');return;}
+ $('t_sol').value=iso(i);$('t_fin').value=iso(fin);});
+(FE.value&&!HO.value?HO:(A.value?HO:A)).focus();
+</script>{% endblock %}

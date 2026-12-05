@@ -1,0 +1,12 @@
+{% extends 'base.html' %}{% block c %}
+<div class="pagehead"><h1>Cerrar ticket {{k.folio}}</h1></div>
+<div class="card"><div class="where">{{k.area}} · L{{k.linea}} · avisó {{k.lider}}</div>
+<div class="sint">{{ [k.sintoma,k.descripcion]|select|join('. ') }}</div>
+<div class="stats"><div><b>{{(k.resp_s/60)|mmss}}</b><small>respuesta</small></div><div><b class="tmr" data-s="{{k.rep_s}}"></b><small>reparación (en curso)</small></div><div><b>{{k.tecnico}}</b><small>técnico</small></div></div></div>
+<form method="post" class="card" autocomplete="off"><div class="g g3">
+<div><label>Equipo atendido (confírmalo)</label><select name="equipo"><option value="">(no identificado)</option>{% for e in eq %}<option value="{{e.serial}}" {{'selected' if e.serial==k.equipo}}>{{e.serial}} · {{e.tipo}}</option>{% endfor %}</select></div>
+<div><label>Actividad realizada *</label><select name="actividad" required><option value="">Elige…</option>{% for a in ACT %}<option>{{a}}</option>{% endfor %}</select></div>
+<div><label>Categoría de la falla</label><select name="categoria_falla">{% for c in CAT %}<option>{{c}}</option>{% endfor %}</select></div></div>
+<label>¿Qué se hizo? *</label><textarea name="solucion" rows="3" required placeholder="Causa y solución"></textarea>
+<div style="margin-top:12px" class="row"><button class="big go">✅ Cerrar ticket</button><a class="btn sec" href="{{url_for('tk.mtto')}}">Cancelar</a></div></form>
+<p class="mut sm">Al cerrar se registra la hora automáticamente. El tiempo muerto cuenta desde el aviso hasta este cierre.</p>{% endblock %}

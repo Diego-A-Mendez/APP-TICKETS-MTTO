@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block c %}
+<div class="pagehead"><h1>Aceptar aviso {{k.folio}}</h1></div>
+<div class="card"><div class="where">{{k.area}} · L{{k.linea}}</div><div class="eq">{{k.equipo or 'Equipo no indicado'}}</div>
+<div class="sint">{{ [k.sintoma,k.descripcion]|select|join('. ') }}</div><div class="mut">Avisó: {{k.lider}} · lleva esperando <span class="tmr" data-s="{{k.seg}}"></span></div></div>
+<div class="card"><h3>¿Quién lo atiende?</h3>
+<div class="tiles">{% for t in tecs %}<form method="post"><input type="hidden" name="tecnico_id" value="{{t.id}}">
+<button class="tile {{'busy' if t.ocupado}}" {{'disabled' if t.ocupado}}><b>{{t.nombre}}</b>{% if t.ocupado %}<small>atiende {{t.ocupado}}</small>{% endif %}</button></form>{% endfor %}</div>
+<p class="mut sm">{% if filtrado %}Se muestran los técnicos de turno. <a href="?todos=1">Mostrar todos</a>{% else %}Se muestran todos los técnicos. Marca tu entrada a turno en el panel para ver solo los de turno.{% endif %}</p>
+<a class="btn sec" href="{{url_for('tk.mtto')}}">← Volver al panel</a></div>{% endblock %}

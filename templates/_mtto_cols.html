@@ -1,0 +1,22 @@
+{% macro cab(k) %}<div class="tkh"><b>{{k.folio}}</b><span class="mut">{{k.t_aviso[11:16]}}</span></div>
+<div class="where">{{k.area}} · L{{k.linea}}</div><div class="eq">{{k.equipo or 'Equipo no indicado'}} <small>{{k.tipo or ''}}</small></div>
+<div class="sint">{{ [k.sintoma,k.descripcion]|select|join('. ') }}</div><div class="mut sm">Avisó: {{k.lider}}</div>{% endmacro %}
+<div class="col"><h3>🔔 Pendientes <span class="cnt">{{ab|length}}</span></h3>
+{% for k in ab %}<div class="tk" data-meta="{{cfg.resp_meta}}" data-rojo="{{cfg.resp_rojo}}">{{cab(k)}}
+<div class="timer"><small>Esperando atención</small><span class="tmr" data-s="{{k.seg}}">0:00</span></div>
+<a class="big" href="{{url_for('tk.aceptar',tid=k.id)}}">✋ Aceptar</a>
+<details class="cx"><summary>Cancelar aviso</summary><form method="post" action="{{url_for('tk.cancelar',tid=k.id)}}"><select name="motivo"><option>Duplicado</option><option>Falsa alarma</option><option>Se resolvió solo</option><option>Error de captura</option></select><button class="sec">Cancelar</button></form></details></div>
+{% else %}<div class="empty">Sin avisos pendientes 👌</div>{% endfor %}</div>
+<div class="col"><h3>🛠️ En reparación <span class="cnt">{{at|length}}</span></h3>
+{% for k in at %}<div class="tk proc">{{cab(k)}}
+<div class="mut sm">Técnico: <b>{{k.tecnico}}</b> · aceptó {{k.t_acepta[11:16]}} · respondió en {{(k.espera_resp/60)|mmss}}</div>
+<div class="timer"><small>Tiempo de reparación</small><span class="tmr" data-s="{{k.seg}}">0:00</span></div>
+<a class="big go" href="{{url_for('tk.cerrar',tid=k.id)}}">✅ Cerrar</a>
+<details class="cx"><summary>Cancelar aviso</summary><form method="post" action="{{url_for('tk.cancelar',tid=k.id)}}"><select name="motivo"><option>Duplicado</option><option>Falsa alarma</option><option>Error de captura</option></select><button class="sec">Cancelar</button></form></details></div>
+{% else %}<div class="empty">Ninguna reparación en curso</div>{% endfor %}</div>
+<div class="col"><h3>✅ Resueltos hoy <span class="cnt">{{ce|length}}</span></h3>
+{% for k in ce %}<div class="tk done"><div class="tkh"><b>{{k.folio}}</b><span class="mut">{{k.t_cierre[11:16]}}</span></div>
+<div class="eq">{{k.area}} L{{k.linea}} · {{k.equipo or 'sin equipo'}}</div>
+<div class="mut sm">{{k.tecnico}} · respuesta {{(k.resp_s/60)|mmss}} · reparación {{(k.rep_s/60)|mmss}}</div>
+{% if k.solucion %}<div class="sint sm">{{k.solucion}}</div>{% endif %}</div>
+{% else %}<div class="empty">Aún no hay resueltos hoy</div>{% endfor %}</div>

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}{% block c %}
+<div class="pagehead"><h1>Avisar falla a Mantenimiento</h1><p class="mut">Toca área, línea y equipo. El aviso llega al panel de mantenimiento con la hora exacta.</p></div>
+<div class="split">
+<form method="post" id="fa" class="card flow" autocomplete="off">
+<input type="hidden" name="area" id="h_area"><input type="hidden" name="linea" id="h_linea"><input type="hidden" name="equipo" id="h_equipo"><input type="hidden" name="sintoma" id="h_sint">
+<div class="step"><div class="lbl"><span class="n">1</span>Área</div><div class="chips" id="areas">{% for a in areas %}<button type="button" class="chip" data-a="{{a}}">{{a}}</button>{% endfor %}</div></div>
+<div class="step dis" id="s2"><div class="lbl"><span class="n">2</span>Línea</div><div class="tiles" id="lineas"></div></div>
+<div class="step dis" id="s3"><div class="lbl"><span class="n">3</span>Equipo</div><div class="tiles" id="equipos"></div></div>
+<div class="step dis" id="s4"><div class="lbl"><span class="n">4</span>¿Qué le pasa?</div><div class="chips" id="sint"></div><textarea name="descripcion" id="desc" rows="2" placeholder="Detalle (opcional si elegiste un síntoma)"></textarea></div>
+<div class="step dis" id="s5"><div class="lbl"><span class="n">5</span>Quién avisa</div><div class="row"><select name="lider" id="lider"></select><input name="lider_otro" id="lotro" placeholder="…o escribe otro nombre"></div></div>
+<button class="big go" id="send" disabled>📣 Enviar aviso</button>
+</form>
+<aside class="card"><h3>Últimos avisos</h3>
+{% for k in ult %}<div class="rec"><b>{{k.folio}}</b> · {{k.area}} L{{k.linea}} {{k.equipo or ''}}<br><small>{{k.sintoma or k.descripcion or ''}}</small>
+<div><span class="st {{k.estado}}">{{ {'abierto':'Esperando','atencion':'En reparación','cerrado':'Resuelto','cancelado':'Cancelado'}[k.estado] }}</span>
+{% if k.estado in ('abierto','atencion') %}<span class="tmr mut" data-s="{{k.seg}}"></span>{% endif %}{% if k.tecnico %} <small>· {{k.tecnico}}</small>{% endif %}</div></div>
+{% else %}<p class="mut">Aún no hay avisos.</p>{% endfor %}</aside></div>
+<script>
+const EQ={{equipos|safe}}, LID={{lideres|safe}}, GEN={{general|tojson}};
+const $=s=>document.querySelector(s);let A='',L='',E,S='';
+const NOM={'Bordadoras':'Bordadora','Cortadoras':'Cortadora','Crimpadoras Automáticas':'Crimpadora'};
+const lab=(a,l)=>(NOM[a]||'Línea')+' '+l;
+function steps(){$('#s2').classList.toggle('dis',!A);$('#s3').classList.toggle('dis',!L);$('#s4').classList.toggle('dis',E===undefined);$('#s5').classList.toggle('dis',E===undefined);
+  $('#h_area').value=A;$('#h_linea').value=L;$('#h_equipo').value=E||'';$('#h_sint').value=S;
+  const ok=A&&L&&E!==undefined&&(S||$('#desc').value.trim().length>=3)&&($('#lider').value||$('#lotro').value.trim());$('#send').disabled=!ok}
+function sel(box,el){box.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));el.classList.add('on')}
+$('#areas').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;A=b.dataset.a;L='';E=undefined;S='';sel($('#areas'),b);
+  const ls=[...new Set(EQ.filter(x=>x.area===A).map(x=>x.linea))].sort((a,b)=>parseInt(a)-parseInt(b));
+  $('#lineas').innerHTML=ls.map(l=>`<button type="button" class="tile" data-l="${l}"><b>${lab(A,l)}</b><small>${EQ.filter(x=>x.area===A&&x.linea===l).length} equipos</small></button>`).join('');
+  $('#equipos').innerHTML='';$('#sint').innerHTML='';
+  const ld=LID.filter(x=>x.area===A);$('#lider').innerHTML=ld.map(x=>`<option value="${x.nombre}" data-l="${x.linea}">${lab(A,x.linea)} — ${x.nombre}</option>`).join('');steps()};
+$('#lineas').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;L=b.dataset.l;E=undefined;S='';sel($('#lineas'),b);
+  const eq=EQ.filter(x=>x.area===A&&x.linea===L);
+  $('#equipos').innerHTML=eq.map(x=>`<button type="button" class="tile" data-e="${x.serial}"><b>${x.serial.replace('EQ-','')}</b><small>${x.tipo}</small></button>`).join('')+`<button type="button" class="tile" data-e=""><b>No sé cuál</b><small>describir abajo</small></button>`;
+  $('#sint').innerHTML='';const opt=[...$('#lider').options].find(o=>o.dataset.l===L);if(opt)$('#lider').value=opt.value;steps()};
+$('#equipos').onclick=e=>{const b=e.target.closest('.tile');if(!b)return;E=b.dataset.e;S='';sel($('#equipos'),b);
+  const m=EQ.find(x=>x.serial===E);const sl=m?m.sint:GEN;
+  $('#sint').innerHTML=sl.map(s=>`<button type="button" class="chip sm" data-s="${s}">${s}</button>`).join('');steps()};
+$('#sint').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const on=b.classList.contains('on');$('#sint').querySelectorAll('.on').forEach(x=>x.classList.remove('on'));S=on?'':b.dataset.s;if(!on)b.classList.add('on');steps()};
+['#desc','#lotro','#lider'].forEach(s=>$(s).addEventListener('input',steps));$('#lider').addEventListener('change',steps);
+</script>{% endblock %}

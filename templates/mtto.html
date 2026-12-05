@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block c %}
+<div class="pagehead"><h1>Panel de Mantenimiento</h1><p class="mut">Se actualiza solo. Acepta un aviso para iniciar el tiempo de reparación y ciérralo al terminar.</p></div>
+<div class="card turno"><b>Técnicos de turno</b> <small class="mut">(toca tu nombre al entrar y al salir; aceptar un aviso también te marca de turno)</small>
+<div class="chips">{% for t in tec %}<form method="post" action="{{url_for('tk.turno',tid=t.id)}}" style="display:inline"><button class="chip {{'on' if t.presente}}">{{'● ' if t.presente}}{{t.nombre}}</button></form>{% endfor %}</div></div>
+<div id="cols" class="cols3" data-url="{{url_for('tk.mtto_fragmento')}}">{% include '_mtto_cols.html' %}</div>
+{% endblock %}

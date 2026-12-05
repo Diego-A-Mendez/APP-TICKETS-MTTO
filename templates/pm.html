@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block c %}<h1>Plan de PM</h1>
+<form class="bar card" method="get"><div><label>Mes (AAAA-MM)</label><input name="periodo" value="{{per}}"></div><button>Ver</button></form>
+<form method="post" class="card bar"><input type="hidden" name="accion" value="generar"><input type="hidden" name="periodo_ver" value="{{per}}">
+<div><label>Programar PM del mes</label><input name="periodo" value="{{per}}"></div><div><label>Área</label><select name="area">{% for a in areas %}<option>{{a}}</option>{% endfor %}</select></div>
+<div><label>Tipo (opcional)</label><select name="tipo"><option value=""></option>{% for t in tipos %}<option>{{t}}</option>{% endfor %}</select></div><button>Generar un PM por equipo</button></form>
+<div class="card"><table><tr><th>Área</th><th>L</th><th>Equipo</th><th>Tipo</th><th>Estatus</th><th></th></tr>
+{% for r in rows %}<tr><td>{{r.area}}</td><td>{{r.linea}}</td><td>{{r.equipo}}</td><td>{{r.tipo}}</td><td class="{{'ok' if r.fecha_real else ''}}">{{'Cumplido '~r.fecha_real~(' · folio '~r.folio if r.folio else '') if r.fecha_real else 'Pendiente'}}</td>
+<td><form method="post" class="bar" style="gap:4px"><input type="hidden" name="periodo_ver" value="{{per}}"><input type="hidden" name="id" value="{{r.id}}">
+{% if r.fecha_real %}<input type="hidden" name="accion" value="deshacer"><button class="sec">Deshacer</button>{% else %}<input type="hidden" name="accion" value="cumplir"><input type="date" name="fecha_real" style="width:140px"><input name="folio" placeholder="folio" style="width:90px"><button>Cumplir</button>{% endif %}</form></td></tr>{% endfor %}</table></div>{% endblock %}
